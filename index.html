@@ -52,13 +52,13 @@ body.xmas header p{display:none}
 body:not(.xmas) header img.logo.xmas-only{display:none}
 body.xmas header img.logo.normal-only{display:none}
 
-/* guirnalda navideña sobre cada card */
-body.xmas .grid{padding-top:22px}
+/* guirnalda navideña colgada sobre cada card */
+body.xmas .grid{padding-top:28px}
 body.xmas .prod{overflow:visible}
 body.xmas .prod .img-wrap{overflow:hidden;border-top-left-radius:var(--radius);border-top-right-radius:var(--radius)}
 body.xmas .prod::before{
-  content:'';position:absolute;left:-14px;right:-14px;top:-20px;height:36px;z-index:4;pointer-events:none;
-  background:url('garland.svg') center/100% 100% no-repeat;
+  content:'';position:absolute;left:0;right:0;top:-26px;height:44px;z-index:4;pointer-events:none;
+  background:url('garland.svg') center top/100% 100% no-repeat;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));
 }
 body.xmas header{background:linear-gradient(180deg,#fff 0%,#fff6f3 100%)}
