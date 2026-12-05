@@ -76,8 +76,8 @@ nav.sections .inner{
 @media(max-width:520px){nav.sections .inner{justify-content:flex-start}}
 nav.sections .inner::-webkit-scrollbar{display:none}
 nav.sections button{
-  white-space:nowrap;padding:14px 16px;font-weight:600;font-size:14px;color:var(--muted);
-  border-bottom:3px solid transparent;transition:all .2s;
+  white-space:nowrap;padding:14px 16px;font-weight:700;font-size:13px;color:var(--muted);
+  border-bottom:3px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;
 }
 nav.sections button.on{color:var(--accent);border-bottom-color:var(--accent)}
 
@@ -136,11 +136,14 @@ nav.sections button.on{color:var(--accent);border-bottom-color:var(--accent)}
 .modal .close{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:14px 16px 0}
 .modal .close button{background:var(--surface);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:20px;display:flex;align-items:center;justify-content:center}
 .modal .gallery{position:relative;width:100%;padding-top:100%;background:var(--surface);overflow:hidden}
-.modal .gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.modal .gallery .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.modal .gallery .slides{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth}
+.modal .gallery .slides::-webkit-scrollbar{display:none}
+.modal .gallery .slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;height:100%}
+.modal .gallery .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.modal .gallery .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .modal .gallery .nav.prev{left:8px}
 .modal .gallery .nav.next{right:8px}
-.modal .gallery .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center}
+.modal .gallery .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;z-index:2;pointer-events:none}
 .modal .gallery .dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
 .modal .gallery .dots span.on{background:#fff}
 .modal .detail{padding:18px 20px 24px}
@@ -251,9 +254,9 @@ if(XMAS) document.body.classList.add('xmas');
 
 var SECTIONS = [
   {id:'catalogo', label:'Catálogo'},
-  {id:'conoceme', label:'Conoceme'},
   {id:'pagos',    label:'Medios de pago'},
-  {id:'valija',   label:'Pedí tu valija'}
+  {id:'valija',   label:'Pedí tu valija'},
+  {id:'conoceme', label:'Conoceme'}
 ];
 
 var state={
@@ -334,6 +337,13 @@ function render(){
     mb.innerHTML=viewModal();
     mb.classList.add('show');
     document.body.style.overflow='hidden';
+    // Sincroniza el scroll de la galería a la foto actual (sin animar en el primer render)
+    var slides=document.getElementById('gal-slides');
+    if(slides){
+      slides.style.scrollBehavior='auto';
+      slides.scrollLeft = state.modalImg * slides.clientWidth;
+      requestAnimationFrame(function(){ slides.style.scrollBehavior=''; });
+    }
   } else {
     mb.classList.remove('show');
     document.body.style.overflow='';
@@ -480,10 +490,21 @@ function openModal(id){
 function closeModal(){state.modalProd=null;state.notifyForm=null;render();}
 
 function modalNav(dir){
+  var slides=document.getElementById('gal-slides'); if(!slides) return;
+  var w=slides.clientWidth;
   var fotos=state.modalProd.fotos||[];
-  if(!fotos.length)return;
-  state.modalImg=(state.modalImg+dir+fotos.length)%fotos.length;
-  render();
+  if(!fotos.length) return;
+  var next=(state.modalImg+dir+fotos.length)%fotos.length;
+  slides.scrollTo({left:next*w, behavior:'smooth'});
+}
+// Actualiza punto activo y state.modalImg según scroll (sin re-render)
+function onGalleryScroll(el){
+  var w=el.clientWidth; if(!w) return;
+  var idx=Math.round(el.scrollLeft/w);
+  if(idx===state.modalImg) return;
+  state.modalImg=idx;
+  var dots=el.parentNode.querySelectorAll('.dots span');
+  dots.forEach(function(d,i){ d.classList.toggle('on', i===idx); });
 }
 
 function viewModal(){
@@ -496,10 +517,14 @@ function viewModal(){
   var h='<div class="modal">';
   h+='<div class="close"><button onclick="closeModal()">&times;</button></div>';
 
-  // Galería
+  // Galería (todas las fotos en un strip con scroll-snap para swipe)
   if(fotos.length){
     h+='<div class="gallery">';
-    h+='<img src="'+esc(proxyImg(fotos[state.modalImg].url,'w800'))+'" alt="'+esc(p.titulo)+'">';
+    h+='<div class="slides" id="gal-slides" onscroll="onGalleryScroll(this)">';
+    fotos.forEach(function(f){
+      h+='<div class="slide"><img src="'+esc(proxyImg(f.url,'w800'))+'" alt="'+esc(p.titulo)+'" draggable="false"></div>';
+    });
+    h+='</div>';
     if(fotos.length>1){
       h+='<button class="nav prev" onclick="event.stopPropagation();modalNav(-1)">&#8249;</button>';
       h+='<button class="nav next" onclick="event.stopPropagation();modalNav(1)">&#8250;</button>';
