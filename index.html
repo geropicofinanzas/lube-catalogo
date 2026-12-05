@@ -46,6 +46,47 @@ header{
 header img.logo{height:70px;width:auto;opacity:.95}
 header p{color:var(--muted);font-size:13px;margin-top:4px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
 
+/* ---- Modo navidad ---- */
+body.xmas header img.logo{height:160px}
+body.xmas header p{display:none}
+body:not(.xmas) header img.logo.xmas-only{display:none}
+body.xmas header img.logo.normal-only{display:none}
+
+/* guirnalda navideña sobre cada card */
+body.xmas .grid{padding-top:22px}
+body.xmas .prod{overflow:visible}
+body.xmas .prod .img-wrap{overflow:hidden;border-top-left-radius:var(--radius);border-top-right-radius:var(--radius)}
+body.xmas .prod::before{
+  content:'';position:absolute;left:-14px;right:-14px;top:-20px;height:36px;z-index:4;pointer-events:none;
+  background:url('garland.svg') center/100% 100% no-repeat;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));
+}
+body.xmas header{background:linear-gradient(180deg,#fff 0%,#fff6f3 100%)}
+body.xmas nav.sections{border-top:2px dashed #e8c9c1}
+
+/* ---- Nav tabs de secciones ---- */
+nav.sections{
+  background:var(--card);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:10;
+}
+nav.sections .inner{
+  max-width:900px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 10px;
+  -webkit-overflow-scrolling:touch;justify-content:center;
+}
+@media(max-width:520px){nav.sections .inner{justify-content:flex-start}}
+nav.sections .inner::-webkit-scrollbar{display:none}
+nav.sections button{
+  white-space:nowrap;padding:14px 16px;font-weight:600;font-size:14px;color:var(--muted);
+  border-bottom:3px solid transparent;transition:all .2s;
+}
+nav.sections button.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ---- Secciones estáticas ---- */
+.static-section{padding:24px 0 20px}
+.static-section h1{font-size:28px;font-weight:700;margin-bottom:16px}
+.static-section p{color:var(--ink);font-size:15px;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
+.static-section .placeholder{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted)}
+
 /* ---- Wrap ---- */
 .wrap{max-width:900px;margin:0 auto;padding:0 16px 100px}
 
@@ -180,9 +221,14 @@ header p{color:var(--muted);font-size:13px;margin-top:4px;letter-spacing:.06em;t
 <body>
 
 <header>
-  <img src="logo-lube.png" alt="LUBE Indumentaria" class="logo">
+  <img src="logo-lube.png" alt="LUBE Indumentaria" class="logo normal-only">
+  <img src="logo-lube-navidad.jpg" alt="LUBE Indumentaria" class="logo xmas-only">
   <p>Indumentaria</p>
 </header>
+
+<nav class="sections">
+  <div class="inner" id="sections-nav"></div>
+</nav>
 
 <div class="wrap" id="app"></div>
 <div class="wa-float">
@@ -199,7 +245,19 @@ header p{color:var(--muted);font-size:13px;margin-top:4px;letter-spacing:.06em;t
 var API_URL='https://script.google.com/macros/s/AKfycbz9b2TmZnheWBZP36MLNGg0bG-i0JStfc8_r4jK7bR80zd8uhbpxMWNYSiNAUsx4f8SqQ/exec';
 var WA_NUMBER='5491169779786';
 
+// Modo navidad: poner en false para volver al diseño normal
+var XMAS = true;
+if(XMAS) document.body.classList.add('xmas');
+
+var SECTIONS = [
+  {id:'catalogo', label:'Catálogo'},
+  {id:'conoceme', label:'Conoceme'},
+  {id:'pagos',    label:'Medios de pago'},
+  {id:'valija',   label:'Pedí tu valija'}
+];
+
 var state={
+  section:'catalogo',
   loading:true,
   productos:[],
   categorias:[],
@@ -268,7 +326,8 @@ api('catalogPublic').then(function(res){
 
 /* ---- Render ---- */
 function render(){
-  document.getElementById('app').innerHTML=viewMain();
+  renderSectionsNav();
+  document.getElementById('app').innerHTML=viewSection();
 
   var mb=document.getElementById('modal-bg');
   if(state.modalProd){
@@ -289,6 +348,45 @@ function render(){
     fp.classList.remove('show');
     if(!state.modalProd) document.body.style.overflow='';
   }
+}
+
+function renderSectionsNav(){
+  var el=document.getElementById('sections-nav'); if(!el) return;
+  el.innerHTML = SECTIONS.map(function(s){
+    return '<button class="'+(state.section===s.id?'on':'')+'" onclick="setSection(\''+s.id+'\')">'+s.label+'</button>';
+  }).join('');
+}
+
+function setSection(id){ state.section=id; render(); window.scrollTo(0,0); }
+
+function viewSection(){
+  switch(state.section){
+    case 'conoceme': return viewConoceme();
+    case 'pagos':    return viewPagos();
+    case 'valija':   return viewValija();
+    default:         return viewMain();
+  }
+}
+
+function viewConoceme(){
+  return '<div class="static-section">'+
+    '<h1>Conoceme</h1>'+
+    '<div class="placeholder">Acá va una breve descripción de quién soy, mi historia, etc.<br>(Próximamente)</div>'+
+  '</div>';
+}
+
+function viewPagos(){
+  return '<div class="static-section">'+
+    '<h1>Medios de pago</h1>'+
+    '<div class="placeholder">Acá van los medios de pago: transferencia, efectivo, cuotas, etc.<br>(Próximamente)</div>'+
+  '</div>';
+}
+
+function viewValija(){
+  return '<div class="static-section">'+
+    '<h1>Pedí tu valija</h1>'+
+    '<div class="placeholder">Acá se explica cómo pedir la valija a domicilio.<br>(Próximamente)</div>'+
+  '</div>';
 }
 
 function viewMain(){

@@ -1,5 +1,5 @@
-var CACHE = 'lube-cat-v9';
-var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './logo-lube.png'];
+var CACHE = 'lube-cat-v10';
+var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './logo-lube.png', './logo-lube-navidad.jpg', './garland.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
