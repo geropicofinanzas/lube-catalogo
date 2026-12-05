@@ -83,9 +83,34 @@ nav.sections button.on{color:var(--accent);border-bottom-color:var(--accent)}
 
 /* ---- Secciones estáticas ---- */
 .static-section{padding:24px 0 20px}
-.static-section h1{font-size:28px;font-weight:700;margin-bottom:16px}
+.static-section h1{font-size:28px;font-weight:700;margin-bottom:6px;color:var(--accent)}
+.static-section .lead{color:var(--muted);font-size:15px;margin-bottom:22px}
+.static-section h2{font-size:18px;font-weight:700;margin:22px 0 10px}
 .static-section p{color:var(--ink);font-size:15px;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
 .static-section .placeholder{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted)}
+
+.pay-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+.pay-card .pay-icon{flex:0 0 72px;height:72px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden}
+.pay-card .pay-icon.mp{background:#fff;padding:4px}
+.pay-card .pay-icon img{max-width:100%;max-height:100%;object-fit:contain}
+.pay-card .pay-body{flex:1;min-width:0}
+.pay-card .pay-title{font-weight:700;font-size:16px;margin-bottom:4px}
+.pay-card .pay-sub{color:var(--muted);font-size:14px;line-height:1.5}
+.pay-card .badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+
+.benefits{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:10px}
+.benefits li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.benefits li .em{font-size:22px;flex:0 0 32px;line-height:1}
+.benefits li .bt{font-weight:700;margin-bottom:2px}
+.benefits li .bd{color:var(--muted);font-size:14px;line-height:1.5}
+
+.cta-wa{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;font-weight:700;padding:14px 22px;border-radius:999px;margin-top:16px;font-size:15px}
+.cta-wa:hover{filter:brightness(1.05)}
+
+.about-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:14px}
+.about-card p{margin-bottom:12px}
+.about-card p:last-child{margin-bottom:0}
+.sign{margin-top:18px;font-style:italic;color:var(--accent);font-weight:700}
 
 /* ---- Wrap ---- */
 .wrap{max-width:900px;margin:0 auto;padding:0 16px 100px}
@@ -381,21 +406,63 @@ function viewSection(){
 function viewConoceme(){
   return '<div class="static-section">'+
     '<h1>Conoceme</h1>'+
-    '<div class="placeholder">Acá va una breve descripción de quién soy, mi historia, etc.<br>(Próximamente)</div>'+
+    '<div class="lead">Un poquito sobre mí y sobre LUBE</div>'+
+    '<div class="about-card">'+
+      '<p>¡Hola! Soy <b>Daniela</b>, la cara detrás de <b>LUBE INDUMENTARIA</b>.</p>'+
+      '<p>Arranqué con LUBE en <b>2024</b>, con una idea simple: que vestirte lindo y sentirte cómoda no tenga que ser complicado. Elijo cada prenda pensando en mujeres reales, en looks que se usan todos los días y en calidad que acompañe.</p>'+
+      '<p>Atrás de cada entrega hay mucho laburo, mates, cambios de último momento y un montón de ganas. Me encanta cuando una clienta me escribe contándome cómo le quedó algo o combinándolo con lo que ya tenía — esa devolución es lo que me hace seguir eligiendo este camino.</p>'+
+      '<p>Si tenés alguna duda, querés que te arme un look o pedir tu valija a domicilio, escribime cuando quieras. Me gusta la atención cercana, de persona a persona.</p>'+
+      '<div class="sign">— Dani 💕</div>'+
+    '</div>'+
   '</div>';
 }
 
 function viewPagos(){
   return '<div class="static-section">'+
     '<h1>Medios de pago</h1>'+
-    '<div class="placeholder">Acá van los medios de pago: transferencia, efectivo, cuotas, etc.<br>(Próximamente)</div>'+
+    '<div class="lead">Elegí la forma que más te convenga</div>'+
+
+    '<div class="pay-card">'+
+      '<div class="pay-icon mp"><img src="mp-logo.png" alt="Mercado Pago"></div>'+
+      '<div class="pay-body">'+
+        '<div class="pay-title">Mercado Pago</div>'+
+        '<div class="pay-sub"><span class="badge">3 cuotas</span>Sin interés con tarjetas de crédito de todos los bancos</div>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="pay-card">'+
+      '<div class="pay-icon">💵</div>'+
+      '<div class="pay-body">'+
+        '<div class="pay-title">Efectivo o transferencia</div>'+
+        '<div class="pay-sub"><span class="badge">10% OFF</span>Descuento directo pagando de contado o transferencia</div>'+
+      '</div>'+
+    '</div>'+
+
+    '<p style="color:var(--muted);font-size:13px;margin-top:14px">Escribime por WhatsApp y coordinamos el pago que mejor te quede.</p>'+
   '</div>';
 }
 
 function viewValija(){
   return '<div class="static-section">'+
     '<h1>Pedí tu valija</h1>'+
-    '<div class="placeholder">Acá se explica cómo pedir la valija a domicilio.<br>(Próximamente)</div>'+
+    '<div class="lead">Probate las prendas en tu casa, sin apuro</div>'+
+
+    '<p>Te preparo una <b>valija personalizada</b> con prendas elegidas para vos y te la llevo a domicilio. Te quedás con lo que te gusta, me devolvés el resto. Simple así.</p>'+
+
+    '<h2>¿Por qué está buenísimo?</h2>'+
+    '<ul class="benefits">'+
+      '<li><span class="em">🏠</span><div><div class="bt">Te probás en tu casa</div><div class="bd">Sin probadores incómodos, sin colas, sin apuro.</div></div></li>'+
+      '<li><span class="em">🪞</span><div><div class="bt">Tu espejo, tu luz</div><div class="bd">Te ves como realmente se ve la prenda en tu día a día.</div></div></li>'+
+      '<li><span class="em">👗</span><div><div class="bt">Combinalo con tu ropa</div><div class="bd">Probá cómo queda con lo que ya tenés en el placard.</div></div></li>'+
+      '<li><span class="em">⏰</span><div><div class="bt">Sin salir de tu casa</div><div class="bd">Ideal si tenés poco tiempo, chicos, o simplemente no tenés ganas de salir.</div></div></li>'+
+      '<li><span class="em">💳</span><div><div class="bt">Pagás solo lo que te quedás</div><div class="bd">Lo que no te convence, me lo devolvés. Sin compromiso.</div></div></li>'+
+    '</ul>'+
+
+    '<p>Escribime por WhatsApp contándome qué estás buscando (talle, estilo, ocasión) y armo tu valija a medida.</p>'+
+
+    '<a class="cta-wa" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent('Hola Dani! Quiero pedir mi valija a domicilio ✨')+'" target="_blank">'+
+      '💬 Pedir mi valija'+
+    '</a>'+
   '</div>';
 }
 
